@@ -1,0 +1,73 @@
+import os
+from PIL import Image
+
+def resize_and_convert_images(
+    input_folder,
+    output_folder,
+    width,
+    height,
+    output_format="JPEG"
+):
+    """
+    Resize and convert all images in a folder to a specific format and size.
+    
+    Args:
+        input_folder (str): Path to the folder containing input images.
+        output_folder (str): Path to save processed images.
+        width (int): Desired width.
+        height (int): Desired height.
+        output_format (str): Output format (e.g. 'JPEG', 'PNG', 'WEBP').
+    """
+
+    # Check if input folder exists
+    if not os.path.exists(input_folder):
+        print(f"❌ Input folder not found: {input_folder}")
+        return
+
+    # Create output folder if it doesn’t exist
+    os.makedirs(output_folder, exist_ok=True)
+
+    # Supported input image formats
+    supported_extensions = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tiff")
+
+    # Loop through all files in input folder
+    for filename in os.listdir(input_folder):
+        if filename.lower().endswith(supported_extensions):
+            input_path = os.path.join(input_folder, filename)
+            
+            try:
+                with Image.open(input_path) as img:
+                    # Resize image with high-quality resampling
+                    img_resized = img.resize((width, height), Image.LANCZOS)
+
+                    # Get output file name and extension
+                    base_name, _ = os.path.splitext(filename)
+                    output_filename = f"{base_name}.{output_format.lower()}"
+                    output_path = os.path.join(output_folder, output_filename)
+
+                    # Convert and save
+                    img_resized.convert("RGB").save(output_path, output_format)
+                    print(f"✅ Processed: {filename} → {output_filename}")
+
+            except Exception as e:
+                print(f"⚠️ Error processing {filename}: {e}")
+
+    print("\n🎉 Batch processing completed!")
+
+
+# ==============================
+# Example usage
+# ==============================
+if __name__ == "__main__":
+    # Folder containing input images
+    input_dir = "input_images"       # Change this path as needed
+    output_dir = "output_images"     # Change this path as needed
+
+    # Desired dimensions
+    new_width = 800
+    new_height = 600
+
+    # Desired output format: 'JPEG', 'PNG', 'WEBP', etc.
+    out_format = "JPEG"
+
+    resize_and_convert_images(input_dir, output_dir, new_width, new_height, out_format)
